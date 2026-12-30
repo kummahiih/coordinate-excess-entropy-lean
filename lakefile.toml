@@ -1,0 +1,9 @@
+name = "CoordinateEntropy"
+version = "1.0.0"
+defaultTargets = ["CoordinateEntropy"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "CoordinateEntropy"
