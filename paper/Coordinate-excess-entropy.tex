@@ -1,0 +1,401 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{navy}{HTML}{15334A}
+\definecolor{teal}{HTML}{006862}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal,
+pdftitle={Coordinate excess entropy and the canonical filtration of a Euclidean lattice}}
+\setlength{\parskip}{3.2pt}
+\setlength{\parindent}{1.05em}
+\setlength{\emergencystretch}{1.2em}
+\linespread{1.005}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small\sffamily\color{navy}Coordinate excess entropy}
+\rhead{\small\sffamily\color{teal}\nouppercase{\leftmark}}
+\cfoot{\small\thepage}
+\newcommand{\sect}[2]{\clearpage\markboth{#2}{}\phantomsection
+\pdfbookmark[1]{#2}{s#1}\noindent{\color{navy}\Large\bfseries #1\quad #2}\par\medskip}
+\newcommand{\topic}[1]{\par\medskip\noindent{\color{teal}\bfseries #1.}\enspace}
+\newcommand{\Z}{\mathbb Z}\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\widehat F}\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator{\rk}{rk}\DeclareMathOperator{\vol}{covol}
+\DeclareMathOperator{\sat}{sat}\DeclareMathOperator{\conv}{conv}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\begin{document}
+\thispagestyle{plain}
+\pdfbookmark[1]{Comparison and rigidity}{main}
+\begin{center}
+{\fontsize{17.28}{23}\selectfont\bfseries\color{navy}Coordinate excess entropy and the\\[2pt]
+canonical filtration of a Euclidean lattice\par}
+\par\vspace{5pt}
+{\small\sffamily Lean verification\quad
+\href{https://github.com/kummahiih/coordinate-excess-entropy-lean}{github.com/kummahiih/coordinate-excess-entropy-lean}\par}
+\end{center}
+\begin{abstract}
+A persistent random coset carries information that a restricted coordinate view may lose. We identify the concave envelope of the best information at each view size with a reflected polygon of coordinate sections. At a canonical vertex, contact is equivalent to realization by a coordinate section. Pricing the coordinates produces a flag even when some stages are invisible. We bound the maximum gap between the polygons above and below by defects of the successive quotient lattices. A Lean~4 formalization proves the finite counting and ordered comparison theorems under explicit hypotheses. We give their Euclidean specialization in full.
+\end{abstract}
+
+\noindent Fix $d\ge1$, $I=\{1,\ldots,d\}$ and a finite-index sublattice $M\subseteq\Z^d$ in the standard orthonormal frame. Let $m\ge1$ satisfy $m\Z^d\subseteq M$. Draw a uniform coset of $B=M/m\Z^d$ in $G=(\Z/m\Z)^d$ once. At every tick sample independently and uniformly in that coset. A view observes the same $J\subseteq I$ at all ticks. Write $E_J$ for its excess entropy. All logarithms are in base two. Set
+\[
+  D=\log[\Z^d:M],\qquad F(r)=\max_{|J|=r}E_J\qquad (r=0,\ldots,d).
+\]
+Let $\F$ be the least concave majorant of these points on $[0,d]$. Write $w(L)=\log\vol L$ in the real span of $L$, with $w(0)=0$. Use the lower convex envelope $P$ of $(\rk L,w(L))$ over all $L$ saturated in $M$, meaning $L=M\cap\operatorname{span}_{\R}L$. A \emph{canonical stage} is a lattice at a vertex of $P$. Vertices include the endpoints and exclude interior points of straight edges. Put $M_S=M\cap\Z^S$, extending by zero outside $S$.
+
+\begin{thm}[Comparison and rigidity]\label{main}
+For every such $d,M,m$,
+\[
+  \boxed{\quad \F(r)\le D-P(d-r)\qquad(0\le r\le d).\quad}
+\]
+At a vertex $k$ of $P$, equality at $r=d-k$ holds if and only if its unique stage is $M_S$ for some $S$. Then $F(r)=\F(r)$ and $I\setminus S$ is the unique maximizing view of size $r$. Equality of curves is equivalent to coordinate realization of every proper stage.
+\end{thm}
+
+\topic{Proof strategy}The kernel of the projection on hidden classes records the ambiguity left by the omitted coordinates. Reflect the section rank and log index to recover the view plot. Restricting a lower polygon gives the bound. A strictly exposing slope gives uniqueness. Varying that slope yields the chain of priced choices and a test for its missing stages.
+
+\sect{1}{Counting the persistent information}
+\noindent Let $X_t^J$ be the visible symbols at tick $t$, and $H_n^J$ the Shannon entropy of the first $n$ visible symbols, in bits. For a finite variable with atom probabilities $p_i$ this is $-\sum_{p_i>0}p_i\log p_i$. Write
+\[
+ h_J=\lim_{n\to\infty} H_n^J/n,\qquad
+ E_J=\lim_{n\to\infty}(H_n^J-nh_J).
+\]
+Here both limits follow from an exact identity for every nonempty block.
+
+\begin{lem}[Uniform blocks]\label{blocks}
+Let $p=[\pi_JG:\pi_J B]$ and $b=|\pi_JB|$. For $n\ge1$, the projected law is uniform on $p b^n$ words. Hence
+\[
+ H_n^J=\log p+n\log b,\qquad h_J=\log b,\qquad E_J=\log p.
+\]
+\end{lem}
+\begin{proof}
+A projected word is admissible precisely when all letters lie in one projected class. Its first letter determines that class. For each of the $p$ choices of class, a translation identifies each of the $n$ letters with one of $b$ fresh choices.
+
+To see uniformity, put $S=I\setminus J$, $K=B\cap(\Z/m\Z)^S$, $c=|K|$ and $s=[(\Z/m\Z)^S:K]$. Each projected class has $s$ full classes above it. Indeed, fix a lift of one visible representative and vary its omitted part modulo $K$. Within any one such full class, each visible letter has exactly $c$ completions. A visible word therefore has $s c^n$ preimages consisting of one hidden class and $n$ full letters. All preimages have the same probability. Taking the logarithm of the support size proves the formulas.
+\end{proof}
+
+Two disjoint nonempty time blocks of lengths $a,b'$ have mutual information $H_a^J+H_{b'}^J-H_{a+b'}^J=E_J$. No amount of additional time can distinguish two hidden classes with the same projection. Independent resampling of the class at each tick would instead give independent readings and zero excess entropy.
+
+\begin{lem}[Projection and section]\label{product}
+For $S=I\setminus J$ one has
+\[
+ [\Z^d:M]=[\Z^J:\pi_J M]\,[\Z^S:M_S],\qquad
+ E_J=D-w(M_S).
+\]
+\end{lem}
+\begin{proof}
+Inclusion and projection give an exact sequence
+\[
+ 0\longrightarrow\Z^S/M_S\longrightarrow\Z^d/M
+   \longrightarrow\Z^J/\pi_J M\longrightarrow0 .
+\]
+A vector projecting into $\pi_J M$ differs from a vector in $M$ by one supported on $S$. This proves exactness in the middle. Both outer assertions follow from the definitions. Counting fibers gives the product. Since $m\Z^J\subseteq\pi_J M$, reduction induces a bijection of the last quotient with $\pi_JG/\pi_JB$. Finally $M_S$ contains $m\Z^S$ and has rank $|S|$. A fundamental cell consists, up to boundary, of one integer unit cell per coset, so its volume is $[\Z^S:M_S]$. Apply Lemma~\ref{blocks}.
+\end{proof}
+
+\sect{2}{The canonical and coordinate polygons}
+\noindent In each rank there is a saturated lattice, for example $M_S$ of that rank. For an integer basis matrix $U$, $\vol(L)^2=\det(U^{\mathsf T}U)$ is a positive integer in positive rank. Thus every rank minimum exists and $P$ is the lower boundary of a finite hull. In the log squared convention the polygon is $2P$. With degree $-\ln\vol$ the upper concave polygon is $-(\ln 2)P$.
+
+\begin{lem}[Intersection and saturated sum]\label{meet}
+For saturated $U,V\subseteq M$, put $T=U\cap V$ and $W=\sat_M(U+V)$. Then
+\[
+  \rk T+\rk W=\rk U+\rk V,\qquad w(T)+w(W)\le w(U)+w(V).
+\]
+For $b_\lambda(L)=w(L)-\lambda\rk L$, minimizers are closed under these operations. Every minimizer at $\lambda$ is contained in every minimizer at $\mu>\lambda$.
+\end{lem}
+\begin{proof}
+The spans are rational, so their intersection is spanned by the lattice intersection, giving the rank identity. Extend a basis of $T$ in $U$ and $V$ separately. This is possible since the quotients by $T$ are finitely generated torsion-free abelian groups, hence free. The common basis and the two extension lists form a basis of $U+V$. Project off the common span. The volume of the two remaining lists together is at most the product of their volumes, since projecting the second list off the span of the first only contracts volume. This last assertion follows by taking successive perpendicular lengths in Gram--Schmidt. Saturation divides volume by a positive integer. This proves the inequality.
+
+Subtracting $\lambda$ times the rank identity gives the same inequality for $b_\lambda$, proving closure at a minimum. If $U,V$ minimize at $\lambda,\mu$ respectively, then
+\[
+ 0\le b_\lambda(T)-b_\lambda(U)+b_\mu(W)-b_\mu(V)
+ \le-(\mu-\lambda)(\rk U-\rk T).
+\]
+Thus $T$ and $U$ have the same rank, and saturation gives $T=U$.
+\end{proof}
+
+\noindent At a vertex choose a price strictly between adjacent slopes, using a one-sided choice at an endpoint. Every minimizer has the vertex rank. Its intersection with any other minimizer has the same rank, proving uniqueness. Lemma~\ref{meet} orders the stages by inclusion. This is the canonical filtration in the lower-polygon convention.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Let $f(S)=w(M_S)$, $a(k)=\min_{|S|=k}f(S)$ and $C$ be the lower polygon of $a$. By Lemma~\ref{product},
+\[
+ F(r)=D-a(d-r),\qquad \F(r)=D-C(d-r),\qquad P\le C. \tag{1}
+\]
+Indeed $(x,y)\mapsto(d-x,D-y)$ takes convex minorants to concave majorants and reverses the order. The restriction to sections removes competitors from the lower hull.
+
+If $C(k)=P(k)$ at a vertex, a strictly exposing price for $P$ exposes the same point on $C$. A finite plot realizes that point. The uniqueness just proved identifies every attaining section with the canonical stage. Its span determines $S$. Conversely a coordinate stage gives $P(k)\le C(k)\le a(k)=P(k)$. Between consecutive realized vertices convexity traps $C$ below their chord, which equals $P$. The endpoints are automatic.
+\end{proof}
+
+\sect{3}{Fixed budgets and prices}
+\noindent Define the supporting intercepts
+\[
+ \beta(\lambda)=\min_L b_\lambda(L),\qquad
+ \gamma(\lambda)=\min_{S\subseteq I}\bigl(f(S)-\lambda |S|\bigr).
+\]
+The ambient minimum ranges over saturated sublattices throughout. Since a linear functional has the same minimum on a plot and on its convex hull, these are also the intercepts for $P$ and $C$. Always $\beta\le\gamma$. Equality at a price holds exactly when some unrestricted minimizer is coordinate. Then \emph{every} minimizing section is an unrestricted minimizer.
+
+\begin{prop}[Contacts on an edge]\label{contact}
+Let $[u,v]$ be a maximal edge of $P$ of slope $\lambda$, and set $K=\{|S|:b_\lambda(M_S)=\beta(\lambda)\}$. Then
+\[
+ \{x\in[u,v]:C(x)=P(x)\}=\conv K,\qquad
+ \{k\in[u,v]\cap\Z:a(k)=P(k)\}=K.
+\]
+\end{prop}
+\begin{proof}
+Every point of the coordinate plot is on or above the supporting line. A convex combination lies on it exactly when each term of positive weight does. This proves both formulas, including the case $K=\varnothing$ with empty convex hull.
+\end{proof}
+
+A maximizing view of an integer size $r$ wins at some price exactly when $F(r)=\F(r)$. Indeed a price is the slope of an upper supporting line. The envelope has its own operational meaning. Independently select a view once, reveal its identity, and condition the information calculation on that identity. At mean size $r$ the largest average is $\F(r)$, since randomization forms convex combinations. Two sizes suffice. No information about the choice itself is counted.
+
+\topic{A second proof of submodularity}Write $Q=\Z^d/M$ and $H_S=\langle e_j+M:j\in S\rangle\le Q$. The kernel of the map $\Z^S\to Q$ gives $f(S)=\log |H_S|$. For $A,B\subseteq I$, $H_{A\cup B}=H_A+H_B$ and $H_{A\cap B}\subseteq H_A\cap H_B$. In particular
+\[
+ f(A)+f(B)-f(A\cup B)-f(A\cap B)
+  =\log[H_A\cap H_B:H_{A\cap B}]\ge0. \tag{2}
+\]
+Indeed each $z\in H_A+H_B$ has $|H_A\cap H_B|$ decompositions. Given one decomposition $(u_z,v_z)$ all others are $(u_z+t,v_z-t)$ with $t$ in the intersection. Even restricting $t$ to $H_{A\cap B}$ already gives the counting injection needed for the inequality. The same inequality follows from Lemma~\ref{meet}, since sections have intersection $M_{A\cap B}$ and saturated sum $M_{A\cup B}$.
+
+\topic{The cost convention}The observer maximizes, while the section minimizes:
+\[
+ E_J-\lambda |J|
+   =D-\lambda d-\bigl(f(S)-\lambda |S|\bigr),\qquad S=I\setminus J. \tag{3}
+\]
+Thus $E$ is supermodular in the observed set. Adding a generator to $H_S$ multiplies its order by a factor in $[1,m]$. Thus $0\le a(k+1)-a(k)\le\log m$ by deleting from a minimizing $(k+1)$-set and extending a minimizing $k$-set. All slopes of $C$ lie in this range.
+
+\sect{4}{The entire family of optimal views}
+\begin{thm}[Principal sequence]\label{seq}
+Let $0=k_0<\cdots<k_t=d$ be the vertex ranks of $C$, and $\alpha_1<\cdots<\alpha_t$ its successive slopes. There is a unique chain
+\[
+ \varnothing=S_0\subsetneq S_1\subsetneq\cdots\subsetneq S_t=I,
+ \qquad |S_i|=k_i,\quad f(S_i)=C(k_i).
+\]
+With $\alpha_0=-\infty$ and $\alpha_{t+1}=+\infty$, the unique maximizing view at $\alpha_i<\lambda<\alpha_{i+1}$ is $I\setminus S_i$. At $\lambda=\alpha_i$, set $A=S_{i-1}$ and $T_i=S_i\setminus A$. The maximizing views are precisely
+\[
+ I\setminus(A\cup U),\quad U\subseteq T_i,\qquad
+ f(A\cup U)-f(A)=\alpha_i|U|. \tag{4}
+\]
+At a fixed price maximizers are closed under union and intersection. Every optimizer at a higher price is contained in every optimizer at a lower price.
+\end{thm}
+\begin{proof}
+Write $g_\lambda(S)=f(S)-\lambda|S|$. Subtracting a modular term preserves (2). If $U,V$ minimize at $\lambda,\mu$, comparison with intersection and union gives
+\[
+ 0\le g_\lambda(U\cap V)-g_\lambda(U)+g_\mu(U\cup V)-g_\mu(V)
+ \le-(\mu-\lambda)|U\setminus V|.
+\]
+For $\mu=\lambda$ both differences must vanish. For $\mu>\lambda$ this forces $U\subseteq V$. At a price strictly exposing a vertex all minimizers have the same size, so closure under intersection forces uniqueness. At an edge price both endpoints minimize. Comparing with the adjacent open price intervals sandwiches every minimizer between those endpoints. Equating its cost with the left endpoint gives (4). Complementation and (3) finish the proof.
+\end{proof}
+
+\topic{How to traverse a tie}Let $\mathcal U$ be the allowed sets $U$ in (4). It contains $\varnothing,T_i$. For $x\in T_i$ let $N_x$ be the intersection of its members containing $x$. Say $y\preceq x$ if $y\in N_x$. This is a preorder by logical implication. Each allowed set is a lower set. Conversely a lower set $U$ is $\bigcup_{x\in U}N_x$, hence is allowed by finite closure. Identifying mutually required coordinates gives a partially ordered set. Adding classes in a linear extension visits a maximal chain of ties. Different extensions can choose incomparable intermediate sets.
+
+\topic{Which flag is recovered?}Keep the intersection and union of the minimizing omitted sets at each price. The resulting distinct sections, ordered by inclusion, are precisely $A_i=M_{S_i}$. At zero price keep both extremes if there is a tie. Negative prices add no new stage. By Theorem~\ref{main} every coordinate canonical stage occurs in this flag, even if other stages are invisible. It is the entire canonical flag exactly when $P=C$. If one retains \emph{all} tied solutions, equality with just the canonical stages additionally requires every family in (4) to have only its two endpoints. Interior points of a common edge cannot be vertices.
+
+\sect{5}{A quantitative recovery theorem}
+\noindent Give $N_i=A_i/A_{i-1}$ the quotient metric, realized by orthogonal projection onto the coordinates $T_i$. Write $n_i=|T_i|$. Volume factorization gives $w(N_i)=\alpha_i n_i$. For $U\subseteq T_i$, the preimage of $N_i\cap\Z^U$ is $M_{S_{i-1}\cup U}$. Consequently
+\[
+ w(N_i\cap\Z^U)=f(S_{i-1}\cup U)-f(S_{i-1})\ge\alpha_i|U|.
+\]
+Thus each quotient already passes every coordinate test. To measure failure on arbitrary sublattices, define
+\[
+ \eps_i=\max_{V\subseteq N_i}\{\alpha_i\rk V-w(V)\},
+ \qquad \Delta=\max_{0\le x\le d}\{C(x)-P(x)\}.
+\]
+It suffices to take saturated $V$, including zero. The $N_i$ are integral coordinate projections, so rank minima exist as before. Call $N_i$ \emph{semistable} if $w(V)\ge\alpha_i\rk V$ for every $V$.
+
+\begin{thm}[Defects and loss]\label{gap}
+For each $j=1,\ldots,t$ one has
+\[
+ \eps_j\le\gamma(\alpha_j)-\beta(\alpha_j)\le\sum_i\eps_i,\qquad
+ \boxed{\quad\max_i\eps_i\le\Delta
+  =\max_j\{\gamma(\alpha_j)-\beta(\alpha_j)\}\le\sum_i\eps_i.\quad}
+\]
+The principal flag is canonical if and only if every $N_i$ is semistable.
+\end{thm}
+\begin{proof}
+The supporting line of $C$ of slope $\alpha_j$ passes through the left endpoint of edge $j$. Lift a maximizing saturated $V\subseteq N_j$ to its full preimage in $A_j$. It is saturated in $M$ by transitivity. Rank and weight both add to those of $A_{j-1}$. The lifted point lies exactly $\eps_j$ below the line, proving the first lower bound.
+
+For saturated $L\subseteq M$, put $L_i=L\cap A_i$ and saturate the image of $L_i$ in $N_i$ to get $V_i$ of rank $r_i=\rk L_i-\rk L_{i-1}$. Projecting away the span of $A_{i-1}$ contracts volume at least as much as projecting away just the span of $L_{i-1}$. Both maps have kernel on $L_i$ equal to $L_{i-1}$. Saturation decreases or preserves volume. Therefore
+\[
+ w(L)=\sum_i w(L_i/L_{i-1})\ge\sum_i w(V_i)\ge\sum_i\alpha_i r_i-\sum_i\eps_i .
+\]
+Subtract $\alpha_j\rk L$. Since $0\le r_i\le n_i$,
+\[
+ \sum_i(\alpha_i-\alpha_j)r_i\ge\sum_i\min\{0,(\alpha_i-\alpha_j)n_i\}
+ =\gamma(\alpha_j).
+\]
+The equality evaluates the line at its left endpoint. Minimizing over $L$ proves the upper bound. Finally $C(x)=\max_j(\gamma(\alpha_j)+\alpha_j x)$. Subtract $P(x)$ and interchange the two maxima. The maximum of $\alpha_j x-P(x)$ is $-\beta(\alpha_j)$. This proves the identity and the final equivalence, since $\eps_i\ge0$ and each vanishes exactly under semistability.
+\end{proof}
+
+\sect{6}{Testing a single stage}
+\noindent When the envelopes disagree, the principal flag may contain sections that are not canonical. There is a local criterion for any proposed proper nonzero saturated $A\subset M$. Write $k=\rk A$ and define
+\[
+ u_A=\max_{U\subsetneq A}\frac{w(A)-w(U)}{k-\rk U},
+ \qquad
+ v_A=\min_{A\subsetneq V}\frac{w(V)-w(A)}{\rk V-k},
+\]
+where $U,V$ are saturated in $M$. Both extrema exist by the integer Gram argument applied at the finitely many eligible ranks. They are the last slope of $P_A$ and the first slope of $P_{M/A}$ respectively. Indeed the last slope is determined by the steepest incoming chord. In the quotient, saturated sublattices correspond to saturated preimages containing $A$, and orthogonal projection subtracts $w(A)$ from their weights.
+
+\begin{prop}[Two intervals]\label{single}
+The prices at which $A$ minimizes $b_\lambda$ form $[u_A,v_A]$. The prices at which it uniquely minimizes form $(u_A,v_A)$. An interval with its lower endpoint larger than its upper endpoint is empty. In particular $A$ is canonical exactly when $u_A<v_A$.
+\end{prop}
+\begin{proof}
+Testing saturated sublattices of $M$ strictly contained in $A$ or strictly containing $A$ gives the two weak inequalities, or their strict versions for uniqueness. For arbitrary $L$, apply Lemma~\ref{meet} to $A,L$. Each of $A\cap L$ and $\sat_M(A+L)$ is comparable to $A$. Thus
+\[
+ b_\lambda(A)+b_\lambda(L)
+ \ge b_\lambda(A\cap L)+b_\lambda(\sat_M(A+L))
+ \ge 2 b_\lambda(A).
+\]
+If $L\ne A$ at least one of the comparable lattices differs from $A$. Under the strict tests the last inequality is then strict. Conversely both extremal secants are attained. A unique minimizer is a vertex since there are finitely many rank minima.
+\end{proof}
+
+\topic{Sign symmetry}If all single-coordinate sign flips preserve $M$, they fix every canonical stage by uniqueness. Subtracting a flipped vector isolates twice one component. The invariant span is therefore coordinate, and saturation gives a section. In particular $2\Z^d\subseteq M$ suffices, since any flipped vector differs by an element of $2\Z^d$. No binary condition, sign symmetry or construction from records enters Theorems~\ref{main}, \ref{seq} or \ref{gap}.
+
+\topic{Where the metric matters}For a Euclidean metric $g$, the exact sequence still computes $f(S)=\log[\Z^S:M_S]$, but this now equals $w_g(M_S)-w_g(\Z^S)$. If all lengths are scaled by $c$, the lower polygon changes by $x\log c$ at rank $x$. Even at $r=0$ the uncorrected upper bound fails for $c>1$. Subtracting $x\log c$ restores the stated result for this entire class of metrics. The probabilistic experiment itself uses no metric.
+
+\sect{7}{What the view data determine}
+\topic{Can all the view values decide recovery?}For $a=1,2$ let
+\[
+ M_a=\{(x,y)\in\Z^2:x+ay\equiv0\pmod5\}.
+\]
+Both lattices have index five and project onto both coordinate axes. Their proper views all have zero excess entropy. Their common coordinate polygon is the chord from $(0,0)$ to $(2,\log 5)$.
+
+In $M_1$ the vector $(1,-1)$ has minimum length $\sqrt2$, since no unit vector belongs. It yields a strict noncoordinate corner. In $M_2$ the orthogonal vectors $(-2,1)$ and $(1,2)$ have squared length five and absolute determinant five. They form a basis, so $P=C$. Consequently the answer is no. Even in the equality case, $F(1)=0<\F(1)$. The example separates knowledge of every labeled view from knowledge of the Euclidean filtration.
+
+\begin{center}
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Lattice & $F(1)$ & $\F(1)$ & $D-P(1)$ & $\Delta$\\
+\midrule
+$M_1$ & $0$ & $\tfrac12\log 5$ & $\log 5-\tfrac12$ & $\tfrac12\log(5/2)$\\[3pt]
+$M_2$ & $0$ & $\tfrac12\log 5$ & $\tfrac12\log 5$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{Raw thresholds and weights}For prime $m=p$ let $H=B^\perp\subseteq\mathbb F_p^I$ under the ordinary bilinear pairing. A linear functional on the visible space vanishes on $\pi_J B$ exactly when its extension by zero belongs to $H$. Hence
+\[
+ E_J=(\log p)\dim(H\cap\mathbb F_p^J).
+\]
+For a subspace $U$ its support consists of coordinates on which at least one member is nonzero. The $j$th generalized Hamming weight $d_j(H)$ is the least support size of a $j$-dimensional subspace of $H$. A view contains such a support precisely when the displayed dimension is at least $j$. For $1\le j\le\dim H$ this proves
+\[
+ d_j(H)=\min\{r:F(r)\ge j\log p\}.
+\]
+Thus the raw profile answers a question about exact thresholds. A price exposes only the sizes on the concave majorant, and a canonical stage requires a further test against the unrestricted polygon. For arbitrary $m$ the class count in Lemma~\ref{blocks} remains valid without a field.
+
+\topic{Scope of the choice model}No contiguity condition is imposed on $J$. A union of two windows need not be a window. The intersection and union argument in Theorem~\ref{seq} therefore does not automatically transfer to such restrictions.
+
+\sect{8}{The formal comparison theorem}
+\noindent The formalization uses Lean 4.34.0 and its standard distribution. We state the ordered result separately to identify exactly what is checked. A plot has objects $a$ of natural rank $k(a)$, a weight $w(a)$, prices $p$ and evaluation positions $x$. Prices and weights are linearly ordered. Rank $k$ has position $\iota(k)$. A cost $b_p(a)$ and a height $h_p(x,a)$ satisfy
+\[
+ h_p(\iota(k(a)),a)=w(a),\qquad
+ h_p(x,a)\le h_p(x,b)\ \Longleftrightarrow\ b_p(a)\le b_p(b).
+\]
+There is a finite list containing, for every object, a same-rank representative no costlier at any price. A meet has rank at most either input rank. If its rank equals both, the inputs coincide. Meet and join satisfy the order implication
+\[
+ b_p(a)\le b_p(a\vee b)\quad\Longrightarrow\quad b_p(a\wedge b)\le b_p(b).
+\]
+There is always a lower price. A strict comparison persists on some left neighborhood $[t,p]$ with $t<p$. Tied objects of different ranks at $p$ strictly favor the smaller rank at every lower price.
+
+For $f$ mapping labels to plot objects, write $B_f(x,v)$ when
+\[
+  (\exists p\ \forall j,\ v\le h_p(x,f(j)))\quad\text{and}\quad
+  (\forall p\ \exists j,\ h_p(x,f(j))\le v).
+\]
+Thus $v$ is an attained maximum of the lower supporting heights. Call an object exposed when it minimizes at a price where all minimizers have the same rank.
+
+\begin{thm}[Ordered restriction]\label{abstract}
+For a nonempty plot as above with $B_{\rm id}(x,P(x))$ and $B_f(x,C(x))$ for every $x$, one has $P\le C$. Equality at the position of an exposed object holds exactly when it belongs to the image of $f$. Equality everywhere holds exactly when every exposed object belongs to that image. For injective $f$ the realizing label is unique and no other same-rank label has as low a weight.
+\end{thm}
+\begin{proof}
+Test the first condition for $P$ against the second for $C$ at the same price. This gives restriction. The meet implication closes minimizers under meet, so a single minimizing rank gives a unique object. At its position, the height through that object equals its weight. Testing both boundary conditions there shows that $P$ equals that weight. If $C=P$ there, the second condition for $C$ at the exposing price gives a realizing label. Conversely a realizing label bounds $C$ above by the same weight.
+
+For global sufficiency choose a least-rank minimizer at any price $p$. At a sufficiently close lower price all strict comparisons against the finite list persist, and larger tied ranks lose. Any same-rank minimizer at $p$ coincides with the chosen one by minimal rank and the meet property. The list therefore exposes the chosen rank for the whole plot. If realized, that object attains the restricted minimum at the original price. Apply this at a supporting price of $C$ to obtain $C\le P$.
+\end{proof}
+
+\sect{9}{Specialization and proof coverage}
+\noindent Use all saturated sublattices of $M$ as objects. For $x\in[0,d]$, take $\iota(k)=\min(k,d)$, prices and weights real, and set
+\[
+ b_p(L)=w(L)-p\rk L,\qquad h_p(x,L)=w(L)+p(x-\rk L).
+\]
+Choose one rank minimum per rank. Intersection and saturated sum satisfy the required implication by Lemma~\ref{meet}. The strict comparison and tie conditions follow by subtraction of affine functions. For a finite plot of rank minima, take an edge containing $x$. Its line lies below every point. At every other slope, an endpoint of the edge has transported height at most the polygon value at $x$, since the two endpoint heights interpolate to that value. These are exactly the two conditions defining $B_f$. They also cover the endpoints.
+
+Use labels $J$ and the injection $f(J)=M_{I\setminus J}$ in Theorem~\ref{abstract}. Reflection is the order-reversing involution $v\mapsto D-v$. For $x=d-r$, $k=d-|J|$, the transported visible height is
+\[
+ E_J+p(k-x)=E_J+p(r-|J|)=D-h_p(x,f(J)).
+\]
+For each label the groups in Lemma~\ref{product} and the reduction maps supply the finite-index data. The log product rule and unit-cell volume identify the raw weights. In the block test use saturated quotient lattices, saturating projected images after taking their ranks. The full preimage then remains saturated. The common translation in the lifting step is $w(A_{i-1})$. These choices justify the abstract inputs for one and the same $M$.
+
+\topic{Checked statements}Run \code{bash replay.sh} at
+\href{https://github.com/kummahiih/coordinate-excess-entropy-lean/tree/df1906531018ba6b4111758a19eb862f49a3c778}{proof revision \code{df1906531018}}.
+Names are relative to \code{CoordinateEntropy}. Short names inherit the preceding namespace in their row, except \code{stageCriterion}, which is at the root of \code{CoordinateEntropy}.
+
+{\small
+\begin{center}
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}p{.53\linewidth}p{.45\linewidth}@{}}
+\toprule
+Lean declarations & Content\\
+\midrule
+\code{Index.Subgroup.reduced\_index\_product} & Coset counts through reduction\\
+\code{Entropy.block\_size}, \code{lift\_size}, \code{block\_entropy} & Word counts, equal fibers, log identity\\
+\code{Polygon.rigidity}, \code{support\_has\_vertex} & Ordered restriction and exposure\\
+\code{Data.bound}, \code{Data.contact}, \code{Data.equality} & Reflected comparison and unique view\\
+\code{Submodular.Family.log\_submodular} & Subgroup counting inequality\\
+\code{Prices.uniform\_nested}, \code{Prices.tie\_rule} & Strong nesting and all ties\\
+\code{Defect.Blocks.quantitative}, \code{stageCriterion} & Loss bounds and block criterion\\
+\code{Stages.oneStage}, \code{Stages.closedInterval} & Local test and weak optimality\\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\noindent The formal proofs take group laws, ordered arithmetic, logarithm laws and the indicated plot, secant and block hypotheses as explicit parameters. The construction from integer lattices, real volumes, orthogonal projections, the analytic entropy interpretation, the face interpolation argument, the example and the coding interpretation are mathematical proofs in this article. The formalization uses a separate group witness for each view. The specialization above supplies them all from one lattice. The root imports all proof modules. A separate audit checks the transitive dependencies of every theorem declaration against \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+
+\sect{10}{Relation to earlier work}
+\noindent The entropy intercept and the mutual information between past and future are established notions. Feldman, McTague and Crutchfield \cite[eqs.~(12)--(14)]{fmc} give the two formulations. Rikula \cite[Defs.~3.6.6--3.6.7]{rikula} motivates the distinction between observation scales. Here the block length varies in the entropy limit while the coordinate set remains fixed. For this process Lemma~\ref{blocks} computes the intercept at every positive block length.
+
+The coset entropy formula belongs to the group description of entropy functions developed by Chan and Yeung \cite[Sec.~III]{cy}. Grayson's lower plot and filtration criterion \cite[Discussion~1.27 and Corollary~1.29]{grayson} give the geometric context for the quotient test. The price rule is an instance of the principal structures of submodular systems \cite{fujishige}. The proof of Theorem~\ref{seq} includes the description of ties so that the distinction between an extremal chain and all optimal views is explicit.
+
+Wei's generalized Hamming weights \cite{wei} supply the thresholds in the field case. Randriambololona \cite[Lemma~31 and Remark~33 in the preprint]{rand} describes a canonical polygon of a code from its weight hierarchy and discusses Construction~A duality. There the subcode dimension is a polygon variable. Here the unrestricted polygon ranges over real-span covolumes in an integral lattice, and the restricted polygon ranges over coordinate sections in a fixed frame.
+
+The comparison follows directly from that restriction. The additional results developed here identify individual contacts, relate the priced flag to the Euclidean filtration even when a stage is missed, and quantify the loss by the same quotient defects that test recovery. 
+
+\begingroup\small\raggedright
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{cy} T. H. Chan and R. W. Yeung.
+On a relation between information inequalities and group theory.
+\emph{IEEE Trans. Inform. Theory} \textbf{48} (2002), 1992--1995.
+\doi{10.1109/TIT.2002.1013138}.
+
+\bibitem{fmc} D. P. Feldman, C. S. McTague and J. P. Crutchfield.
+The organization of intrinsic computation: Complexity-entropy diagrams and the diversity of natural information processing.
+\emph{Chaos} \textbf{18} (2008), 043106. \doi{10.1063/1.2991106}.
+
+\bibitem{fujishige} S. Fujishige.
+Principal structures of submodular systems.
+\emph{Discrete Appl. Math.} \textbf{2} (1980), 77--79.
+\doi{10.1016/0166-218X(80)90057-8}.
+
+\bibitem{grayson} D. R. Grayson.
+Reduction theory using semistability.
+\emph{Comment. Math. Helv.} \textbf{59} (1984), 600--634.
+\doi{10.1007/BF02566369}.
+
+\bibitem{rand} H. Randriambololona.
+Harder--Narasimhan theory for linear codes (with an appendix on Riemann--Roch theory).
+\emph{J. Pure Appl. Algebra} \textbf{223} (2019), 2997--3030.
+\doi{10.1016/j.jpaa.2018.10.006}. \href{https://arxiv.org/abs/1609.00738}{arXiv:1609.00738}.
+
+\bibitem{rikula} P. Rikula.
+\emph{Syntaksin ja toiminnan p\"a\"attelyn matematiikasta}.
+Master's thesis, University of Oulu, 2012. In Finnish.
+\href{https://www.finna.fi/Record/oy.9911728373906252}{Library record}.
+
+\bibitem{wei} V. K. Wei.
+Generalized Hamming weights for linear codes.
+\emph{IEEE Trans. Inform. Theory} \textbf{37} (1991), 1412--1418.
+\doi{10.1109/18.133259}.
+\end{thebibliography}
+\endgroup
+\end{document}
